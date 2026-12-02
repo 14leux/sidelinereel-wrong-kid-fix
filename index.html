@@ -46,7 +46,10 @@ button{font:inherit;color:inherit}
 .proto b{color:var(--amber);font-weight:600}
 
 /* hero */
-.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:72px;align-items:center;padding:48px 0 56px;min-height:calc(100vh - 150px)}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;grid-template-areas:"copy art" "how art";grid-template-rows:1fr auto;column-gap:72px;align-items:center;padding:48px 0 56px;min-height:calc(100vh - 150px)}
+.hero .copy{grid-area:copy;align-self:end}
+.hero .hero-art{grid-area:art}
+.hero .how{grid-area:how;align-self:start}
 .club-line{margin:0 0 20px;font-size:14.5px;color:var(--mute)}
 h1{font-family:var(--f-num);font-weight:800;text-transform:uppercase;font-size:clamp(64px,9.4vw,128px);line-height:.86;letter-spacing:-.5px;margin:0 0 28px}
 h1 .ul{position:relative;display:inline-block}
@@ -85,7 +88,7 @@ h1 .ul path{stroke:var(--kit);stroke-width:7;fill:none;stroke-linecap:round;stro
   background-repeat:no-repeat;animation:hunt 4.2s var(--ease) infinite}
 @keyframes hunt{0%,100%{transform:scale(1)}40%{transform:scale(1.06)}55%{transform:scale(.985)}}
 .d1{position:relative;display:inline-block}
-.mudsvg{position:absolute;left:-30%;top:12%;width:150%;height:72%;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25));transform-origin:50% 50%;animation:splat .5s .2s var(--ease) both}
+.shirt .mudsvg{position:absolute;left:-75%;top:6%;width:250%;height:84%;filter:drop-shadow(0 1px 0 rgba(0,0,0,.25));transform-origin:50% 50%;animation:splat .5s .2s var(--ease) both}
 @keyframes splat{from{transform:scale(.4);opacity:0}}
 .scan{position:absolute;left:0;right:0;height:60px;top:0;background:linear-gradient(180deg,transparent,rgba(255,194,75,.08) 85%,rgba(255,194,75,.5) 99%,transparent);animation:scan 4.2s linear infinite;pointer-events:none}
 @keyframes scan{from{transform:translateY(-60px)}to{transform:translateY(540px)}}
@@ -407,14 +410,17 @@ footer a{color:var(--mute)}
 .clip .bug,.hb .bug,.fly .bug{display:none}
 .toast{right:auto;left:max(28px,calc((100vw - 1180px)/2 + 28px))}
 @media (max-width:920px){
-  .hero{grid-template-areas:"copy" "art";}
+  .hero{grid-template-columns:1fr;grid-template-areas:"copy" "art" "how";grid-template-rows:auto;row-gap:30px}
   .anno,.leaders{display:none}
-  .hero-art{max-width:250px;margin:0 auto}
-  .how{margin-top:26px}
+  .hero .hero-art{max-width:none;width:100%;margin:0}
+  .hero .vf{aspect-ratio:16/11}
+  .hero .shirt{inset:13% 20% -18% 20%}
+  .hero .how{margin-top:0}
   .tabs{top:0;border-radius:0 0 16px 16px;margin:0 -16px 16px;padding:10px 16px;background:#06120d;border:0;border-bottom:1px solid var(--line);box-shadow:0 -20px 0 #06120d}
   .fw .bug{display:none}
-  .railwrap{gap:10px;margin-bottom:12px}
-  .clockbtn{min-height:40px;padding:0 10px;font-size:13px}
+  .railwrap{gap:8px;margin-bottom:28px;flex-wrap:wrap}
+  .railwrap .rail{flex:1 1 100%}
+  .clockbtn{min-height:36px;padding:0 10px;font-size:13px;margin-left:auto}
   .clockbtn small{display:none}
   .squad{columns:1}
   .toast{left:16px;right:16px}
@@ -644,18 +650,18 @@ function rail(){
 function heroView(){
   return `
   <section class="hero">
-    <div>
+    <div class="copy">
       <h1>Right clip.<br>Right kid.</h1>
       <p class="lede">On camera, a <strong>4</strong> and a <strong>14</strong> can look the same, and a highlight lands in the wrong child’s reel. Now the coach confirms those clips first.</p>
       <div class="cta">
         <button class="btn btn-chalk btn-lg" data-start>Review this week’s 5 clips ${ICON.arrow}</button>
       </div>
-      <ol class="how" aria-label="How it works">
-        <li><b>1</b>The coach confirms each held clip</li>
-        <li><b>2</b>Families only ever see confirmed clips</li>
-        <li><b>3</b>Sunday’s recap still goes out on time</li>
-      </ol>
     </div>
+    <ol class="how" aria-label="How it works">
+      <li><b>1</b>The coach confirms each held clip</li>
+      <li><b>2</b>Families only ever see confirmed clips</li>
+      <li><b>3</b>Sunday’s recap still goes out on time</li>
+    </ol>
     <div class="hero-art" aria-hidden="true">
       <div class="vf">
         <div class="vfbar t"><span class="rec"><i></i>Cam 2 &middot; 12′</span><span>vs Valley Vipers</span></div>
