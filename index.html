@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SidelineReel Wrong-Kid Fix</title>
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#17231c;--mute:#5d6b62;--line:#dfe4dc;--green:#1f7a4d;--green2:#e3f3ea;--amber:#b86e00;--amber2:#fff1d6;--red:#b3261e;--red2:#fde8e6;--blue:#1d4ed8}
+@media (prefers-color-scheme:dark){:root{--bg:#10170f;--card:#19231a;--ink:#eef3ec;--mute:#a3b1a6;--line:#2c3a2d;--green:#4ade80;--green2:#173524;--amber:#fbbf24;--amber2:#3a2c0b;--red:#f87171;--red2:#3d1714;--blue:#93b4ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.banner{background:var(--amber2);color:var(--amber);padding:8px 16px;font-size:14px;text-align:center;border-bottom:1px solid var(--line)}
+header{padding:16px;max-width:900px;margin:0 auto}
+h1{margin:0;font-size:22px}
+.sub{color:var(--mute);font-size:14px;margin-top:2px}
+main{max-width:900px;margin:0 auto;padding:0 16px 48px}
+nav{display:flex;gap:8px;margin:8px 0 16px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+nav button{flex:1;min-height:48px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;font-size:16px;font-weight:600;cursor:pointer}
+nav button[aria-selected=true]{background:var(--green);color:#fff;border-color:var(--green)}
+@media (prefers-color-scheme:dark){nav button[aria-selected=true]{color:#06210f}}
+.badge{display:inline-block;min-width:22px;padding:0 7px;border-radius:99px;background:var(--amber);color:#fff;font-size:13px;margin-left:6px}
+.tally{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.stat{flex:1;min-width:140px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.stat b{font-size:26px;display:block;transition:transform .3s}
+.stat.pop b{transform:scale(1.35);color:var(--green)}
+.stat span{color:var(--mute);font-size:13px}
+.reels{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
+.rchip{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;transition:all .3s}
+.rchip b{font-size:18px}
+.rchip.pop{background:var(--green2);border-color:var(--green);transform:translateY(-4px) scale(1.06)}
+h2{font-size:18px;margin:16px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px;display:flex;gap:14px;flex-wrap:wrap;transition:transform .45s ease,opacity .45s ease,max-height .45s ease}
+.card.out{transform:translateX(60%) scale(.9);opacity:0}
+.art{width:132px;height:100px;border-radius:12px;flex:0 0 auto}
+.body{flex:1;min-width:220px}
+.meta{color:var(--mute);font-size:14px}
+.seen{font-size:15px;margin:6px 0}
+.seen .digit{display:inline-block;min-width:22px;text-align:center;font-weight:800;font-size:20px;padding:0 4px;border-radius:6px;background:var(--card);border:1px solid var(--line)}
+.seen .digit.unsure{background:var(--amber2);border-color:var(--amber);color:var(--amber);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(184,110,0,.25)}}
+.warn{display:inline-block;background:var(--amber2);color:var(--amber);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:600;margin:4px 0}
+.why{font-size:14px;color:var(--mute);margin:2px 0 8px}
+.cands{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.cand{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;width:100%;padding:8px 14px;border-radius:12px;border:2px solid var(--green);background:var(--green2);color:var(--ink);font-size:16px;font-weight:600;cursor:pointer;text-align:left}
+.cand:active{transform:scale(.98)}
+.cand small{font-weight:500;color:var(--mute)}
+.bar{height:6px;border-radius:3px;background:var(--line);width:70px;overflow:hidden;display:inline-block;vertical-align:middle;margin-left:8px}
+.bar i{display:block;height:100%;background:var(--green)}
+select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;padding:0 10px;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{min-height:36px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:0 12px;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.lbl{font-size:13px;color:var(--mute);margin-top:8px}
+.btn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font-size:15px;cursor:pointer}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+@media (prefers-color-scheme:dark){.btn.primary{color:#06210f}}
+.empty{text-align:center;padding:36px 16px;background:var(--green2);border:2px dashed var(--green);border-radius:16px}
+.empty .big{font-size:44px}
+.reel{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.clip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;animation:in .4s}
+@keyframes in{from{transform:translateY(12px);opacity:0}}
+.clip .art{width:100%;height:auto;aspect-ratio:132/100}
+.thumb{position:relative}
+.thumb .tag{position:absolute;top:6px;left:6px;background:var(--green);color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px}
+.recap{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:18px}
+.recap.sent{border-color:var(--green);background:var(--green2)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:13px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;z-index:20;max-width:92vw;animation:in .25s}
+footer{max-width:900px;margin:0 auto;padding:0 16px 32px;color:var(--mute);font-size:13px}
+a{color:var(--blue)}
+</style>
+</head>
+<body>
+<div class="banner">Prototype with sample data. All names, clips and numbers are made up. Nothing is saved.</div>
+<header>
+  <h1>SidelineReel</h1>
+  <div class="sub">Riverside Rockets U12 &middot; Wrong-kid fix prototype</div>
+</header>
+<main>
+  <nav role="tablist">
+    <button role="tab" id="tab-coach" aria-selected="true">Coach <span class="badge" id="qcount">0</span></button>
+    <button role="tab" id="tab-parent" aria-selected="false">Parent reel</button>
+  </nav>
+  <div id="view"></div>
+</main>
+<footer>Part of a job assessment demo. See <a href="https://ajaia.ai" target="_blank" rel="noopener">ajaia.ai</a>.</footer>
+<div id="toastbox"></div>
+
+<script>
+// ---------- sample data (all fictional, held in memory only) ----------
+const PLAYERS = [
+  {id:'p1', name:'Kofi Mensah',   no:'14', color:'#1f7a4d'},
+  {id:'p2', name:'Jabu Dlamini',  no:'4',  color:'#2563eb'},
+  {id:'p3', name:'Amara Okoye',   no:'1',  color:'#c2410c'},
+  {id:'p4', name:'Tendai Moyo',   no:'11', color:'#7c3aed'},
+  {id:'p5', name:'Zola Nkosi',    no:'12', color:'#0e7490'},
+  {id:'p6', name:'Imani Juma',    no:'21', color:'#be185d'},
+  {id:'p7', name:'Sefu Barasa',   no:'7',  color:'#4d7c0f'},
+  {id:'p8', name:'Nia Wanjiru',   no:'9',  color:'#a16207'},
+];
+const SIMILAR = [['4','14'],['1','11'],['12','21']];
+const REASONS = ['Number faded or unreadable','Player wore a different or borrowed shirt','Two players share a number','Number changed during the season','Roster out of date','Other'];
+const GAMES = {g1:'vs Hillcrest Hawks', g2:'vs Lakeside Lions', g3:'vs Valley Vipers'};
+
+function seed(){
+  return [
+    // held (unsure) clips
+    {id:'c1', game:'g3', time:"12'", seen:'14', unsure:0, cands:[['p1',58],['p2',37]], status:'held', hue:'#2f855a'},
+    {id:'c2', game:'g3', time:"31'", seen:'11', unsure:1, cands:[['p4',52],['p3',44]], status:'held', hue:'#3b82a6'},
+    {id:'c3', game:'g2', time:"8'",  seen:'21', unsure:0, cands:[['p6',49],['p5',46],['p7',5]], status:'held', hue:'#b7791f'},
+    {id:'c4', game:'g2', time:"40'", seen:'4',  unsure:0, cands:[['p2',55],['p1',41]], status:'held', hue:'#6b46c1'},
+    {id:'c5', game:'g1', time:"22'", seen:'12', unsure:1, cands:[['p5',51],['p6',43]], status:'held', hue:'#c05621'},
+    // already confirmed clips
+    {id:'c6', game:'g1', time:"3'",  seen:'14', cands:[['p1',97]], status:'confirmed', playerId:'p1', hue:'#2f855a'},
+    {id:'c7', game:'g1', time:"27'", seen:'14', cands:[['p1',94]], status:'confirmed', playerId:'p1', hue:'#38a169'},
+    {id:'c8', game:'g2', time:"19'", seen:'14', cands:[['p1',92]], status:'confirmed', playerId:'p1', hue:'#2c7a7b'},
+    {id:'c9', game:'g2', time:"33'", seen:'7',  cands:[['p7',96]], status:'confirmed', playerId:'p7', hue:'#4d7c0f'},
+    {id:'c10',game:'g3', time:"5'",  seen:'9',  cands:[['p8',95]], status:'confirmed', playerId:'p8', hue:'#a16207'},
+    {id:'c11',game:'g3', time:"44'", seen:'4',  cands:[['p2',91]], status:'confirmed', playerId:'p2', hue:'#2563eb'},
+  ];
+}
+
+let state = {};
+function reset(){
+  state = {clips:seed(), tab:'coach', kid:'p1', reasons:{}, kept:0, cutoff:false, popPlayer:null, popStat:false, lastMsg:''};
+  render();
+}
+
+// ---------- helpers ----------
+const P = id => PLAYERS.find(p=>p.id===id);
+const el = (s,r=document)=>r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const held = () => state.clips.filter(c=>c.status==='held');
+const reelOf = id => state.clips.filter(c=>c.status==='confirmed' && c.playerId===id);
+function lookalikes(c){
+  const nums = new Set(c.cands.map(x=>P(x[0]).no).concat([c.seen]));
+  return SIMILAR.filter(pair=>pair.every(n=>nums.has(n)));
+}
+function art(c, big){
+  const num = esc(c.seen);
+  return `<svg class="art" viewBox="0 0 132 100" role="img" aria-label="Clip from ${esc(GAMES[c.game])}, jersey ${num}">
+    <rect width="132" height="100" rx="12" fill="${c.hue}"/>
+    <rect y="72" width="132" height="28" fill="rgba(0,0,0,.18)"/>
+    <line x1="0" y1="72" x2="132" y2="72" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+    <path d="M40 22 L52 14 Q66 24 80 14 L92 22 L104 36 L92 44 L90 40 L90 80 L42 80 L42 40 L40 44 L28 36 Z" fill="#fff" stroke="rgba(0,0,0,.25)" stroke-width="2"/>
+    <text x="66" y="66" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="${num.length>1?26:32}" fill="#17231c">${num}</text>
+    <circle cx="112" cy="14" r="9" fill="rgba(0,0,0,.35)"/><path d="M109 9 L117 14 L109 19 Z" fill="#fff"/>
+  </svg>`;
+}
+function toast(msg){
+  const b = el('#toastbox'); b.innerHTML = `<div class="toast" role="status">${esc(msg)}</div>`;
+  clearTimeout(toast.t); toast.t = setTimeout(()=>b.innerHTML='', 2600);
+}
+function pop(playerId, stat){
+  state.popPlayer = playerId; state.popStat = !!stat;
+  setTimeout(()=>{state.popPlayer=null; state.popStat=false; render();}, 900);
+}
+
+// ---------- views ----------
+function digitsHtml(c){
+  return c.seen.split('').map((d,i)=>`<span class="digit${i===c.unsure?' unsure':''}">${d}</span>`).join('');
+}
+function whyHtml(c){
+  const unsureDigit = c.seen[c.unsure];
+  const others = c.cands.map(x=>P(x[0])).filter(p=>p.no!==c.seen);
+  const nums = [...new Set([c.seen,...others.map(p=>p.no)])];
+  if(c.reported) return `A parent said this is not their kid, so it needs a fresh look.`;
+  return `The camera could not read the <b>${esc(unsureDigit)}</b> clearly. It could be ${nums.map(n=>'#'+esc(n)).join(' or ')}.`;
+}
+function coachCard(c){
+  const lk = lookalikes(c);
+  const sel = state.reasons[c.id];
+  const cands = c.cands.slice().sort((a,b)=>b[1]-a[1]);
+  const used = new Set(cands.map(x=>x[0]));
+  const rest = PLAYERS.filter(p=>!used.has(p.id) && p.id!==c.reportedBy);
+  return `<article class="card" data-clip="${c.id}">
+    ${art(c)}
+    <div class="body">
+      <div class="meta">${esc(GAMES[c.game])} &middot; ${esc(c.time)}</div>
+      <div class="seen">System saw number ${digitsHtml(c)}</div>
+      ${lk.length? `<div class="warn">Look-alike numbers on the roster: ${lk.map(p=>p.join(' and ')).join(', ')}</div>`:''}
+      <div class="why">${whyHtml(c)}</div>
+      <div class="lbl">Who is this? Tap a name to confirm.</div>
+      <div class="cands">
+        ${cands.map(([pid,conf])=>{const p=P(pid);return `<button class="cand" data-confirm="${c.id}|${pid}">
+          <span>${esc(p.name)} <small>#${esc(p.no)}</small></span>
+          <span><small>${conf}% sure</small><span class="bar"><i style="width:${conf}%"></i></span></span></button>`}).join('')}
+      </div>
+      <div class="lbl">Someone else on the roster?</div>
+      <select data-other="${c.id}" aria-label="Pick another player">
+        <option value="">Choose a player&hellip;</option>
+        ${rest.map(p=>`<option value="${p.id}">${esc(p.name)} (#${esc(p.no)})</option>`).join('')}
+      </select>
+      <div class="lbl">Why was it unclear? (optional, you can skip this)</div>
+      <div class="chips">${REASONS.map((r,i)=>`<button class="chip" data-reason="${c.id}|${i}" aria-pressed="${sel===i}">${esc(r)}</button>`).join('')}</div>
+      <button class="btn danger" data-discard="${c.id}">Discard this clip</button>
+    </div>
+  </article>`;
+}
+function coachView(){
+  const h = held();
+  const reelsStrip = PLAYERS.map(p=>`<div class="rchip${state.popPlayer===p.id?' pop':''}">${esc(p.name.split(' ')[0])} #${esc(p.no)}<br><b>${reelOf(p.id).length}</b> clips</div>`).join('');
+  const expired = state.clips.filter(c=>c.status==='expired');
+  return `
+  <div class="tally">
+    <div class="stat${state.popStat?' pop':''}"><b>${state.kept}</b><span>clips kept out of the wrong reel</span></div>
+    <div class="stat"><b>${h.length}</b><span>clips waiting for you</span></div>
+  </div>
+  <div class="lbl">Reels so far</div>
+  <div class="reels">${reelsStrip}</div>
+  <h2>Needs a look</h2>
+  ${state.cutoff && h.length===0 && expired.length ? `<div class="empty"><div class="big">&#9201;</div><b>The weekly send has gone out.</b><br>${expired.length} unconfirmed clip${expired.length>1?'s were':' was'} left out. See the recap in Parent reel.</div>`
+    : h.length ? h.map(coachCard).join('')
+    : `<div class="empty"><div class="big">&#127881;</div><b>All clear, coach.</b><br>Every clip is in the right reel. Nice work.</div>`}
+  <div class="row" style="margin-top:12px"><button class="btn" data-reset>Start over (reset sample data)</button></div>`;
+}
+function parentView(){
+  const kid = P(state.kid), reel = reelOf(kid.id);
+  const hn = held().length, ex = state.clips.filter(c=>c.status==='expired');
+  const thumb = reel[0];
+  const totalConfirmed = state.clips.filter(c=>c.status==='confirmed').length;
+  return `
+  <div class="row" style="margin-bottom:10px">
+    <label for="kid" style="font-weight:600">Viewing as the parent of:</label>
+    <select id="kid" style="max-width:260px">${PLAYERS.map(p=>`<option value="${p.id}"${p.id===kid.id?' selected':''}>${esc(p.name)} (#${esc(p.no)})</option>`).join('')}</select>
+  </div>
+  <h2>${esc(kid.name.split(' ')[0])}'s reel</h2>
+  <div class="note" style="margin-bottom:8px">Only clips the coach has confirmed ever appear here. Clips still being checked stay out.</div>
+  ${thumb? `<div class="thumb" style="max-width:260px;margin-bottom:12px">${art(thumb)}<span class="tag">Reel cover</span></div>`:`<div class="note">No cover yet. It appears once a clip is confirmed.</div>`}
+  ${reel.length? `<div class="reel">${reel.map(c=>`<div class="clip">${art(c)}
+      <div class="meta">${esc(GAMES[c.game])} &middot; ${esc(c.time)}</div>
+      <button class="btn danger" data-notmine="${c.id}">Not my kid</button></div>`).join('')}</div>`
+    : `<div class="empty"><b>No confirmed clips yet.</b><br>They show up here after the coach confirms them.</div>`}
+  <div class="recap${state.cutoff?' sent':''}" id="recap">
+    <h2 style="margin-top:0">${state.cutoff?'&#9989; ':''}Weekly recap</h2>
+    ${state.cutoff
+      ? `<p><b>Sent on time.</b> It went out with ${totalConfirmed} confirmed clips. ${ex.length} unconfirmed clip${ex.length===1?' was':'s were'} left out rather than risk the wrong kid.</p>
+         ${ex.length? `<p class="note">Left out: ${ex.map(c=>`${esc(GAMES[c.game])} ${esc(c.time)} (#${esc(c.seen)})`).join(', ')}</p>`:''}`
+      : `<p>Goes out Sunday 18:00 with confirmed clips only. <b>${hn}</b> clip${hn===1?' is':'s are'} still waiting for the coach.</p>
+         <div class="row"><button class="btn primary" data-cutoff>Simulate the deadline passing</button></div>
+         <div class="note" style="margin-top:6px">Demo button. Clips still waiting will be left out, and the recap sends anyway.</div>`}
+  </div>`;
+}
+function render(){
+  const q = held().length;
+  el('#qcount').textContent = q;
+  el('#tab-coach').setAttribute('aria-selected', state.tab==='coach');
+  el('#tab-parent').setAttribute('aria-selected', state.tab==='parent');
+  el('#view').innerHTML = state.tab==='coach' ? coachView() : parentView();
+}
+
+// ---------- actions ----------
+function confirmClip(cid, pid){
+  const c = state.clips.find(x=>x.id===cid); if(!c||c.status!=='held') return;
+  const card = el(`[data-clip="${cid}"]`);
+  const finish = ()=>{
+    c.status='confirmed'; c.playerId=pid; c.reason = state.reasons[cid];
+    state.kept++; pop(pid,true);
+    toast(`Added to ${P(pid).name}'s reel`);
+    render();
+  };
+  if(card){ card.classList.add('out'); setTimeout(finish, 420);} else finish();
+}
+function discardClip(cid){
+  const c = state.clips.find(x=>x.id===cid); if(!c) return;
+  c.status='discarded'; toast('Clip discarded'); render();
+}
+document.addEventListener('click', e=>{
+  const t = e.target.closest('button'); if(!t) return;
+  if(t.id==='tab-coach'){state.tab='coach';render();return}
+  if(t.id==='tab-parent'){state.tab='parent';render();return}
+  if(t.dataset.confirm){const [c,p]=t.dataset.confirm.split('|');confirmClip(c,p);return}
+  if(t.dataset.discard){discardClip(t.dataset.discard);return}
+  if(t.dataset.reason!==undefined){
+    const [c,i]=t.dataset.reason.split('|'); const n=+i;
+    state.reasons[c] = state.reasons[c]===n ? undefined : n; // tap again to clear
+    t.parentElement.querySelectorAll('.chip').forEach((b,k)=>b.setAttribute('aria-pressed', state.reasons[c]===k));
+    return;
+  }
+  if(t.dataset.notmine){
+    const c = state.clips.find(x=>x.id===t.dataset.notmine); if(!c) return;
+    c.reportedBy = c.playerId;
+    c.cands = c.cands.filter(x=>x[0]!==c.playerId);
+    c.status='held'; c.reported=true; c.playerId=null; c.unsure=0;
+    if(state.kept>0) state.kept--;
+    state.cutoff = false;
+    toast('Removed from this reel. Sent back to the coach.'); render(); return;
+  }
+  if(t.dataset.cutoff!==undefined){
+    state.clips.forEach(c=>{ if(c.status==='held') c.status='expired'; });
+    state.cutoff=true; render();
+    setTimeout(()=>el('#recap')?.scrollIntoView({behavior:'smooth',block:'center'}),50); return;
+  }
+  if(t.dataset.reset!==undefined){reset();toast('Sample data reset');}
+});
+document.addEventListener('change', e=>{
+  if(e.target.id==='kid'){state.kid=e.target.value;render();return}
+  if(e.target.dataset.other && e.target.value){confirmClip(e.target.dataset.other, e.target.value)}
+});
+reset();
+</script>
+</body>
+</html>
