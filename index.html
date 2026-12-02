@@ -484,6 +484,32 @@ footer a{color:var(--mute)}
   .ccol,.stage>*{min-width:0}
   .chat{transform:none}
 }
+/* round 8: kit-derived controls */
+.btn-chalk{background:var(--kit);border-color:var(--kit);color:#1a0d05;border-radius:6px;font-family:var(--f-num);font-weight:700;text-transform:uppercase;letter-spacing:.4px;font-size:17px;box-shadow:0 2px 0 #b9501f, 0 10px 24px rgba(255,122,61,.18)}
+.btn-chalk:hover{background:#ff8a52}
+.btn-lg{font-size:21px;min-height:60px;transform:rotate(-1deg);padding:0 28px}
+.btn-lg:hover{transform:rotate(-1deg) translateY(-1px)}
+.btn-lg:active{transform:rotate(-1deg) scale(.98)}
+.rail .n{border-radius:7px;flex-basis:34px;height:38px;font-size:19px;background:#0e231a;border-color:rgba(239,234,219,.22);clip-path:polygon(0 0,100% 0,100% 82%,50% 100%,0 82%)}
+.rail li.cur .n{background:var(--kit);border-color:var(--kit);color:#1a0d05;box-shadow:none}
+.rail li.done .n{background:var(--ink)}
+.rail li::after{height:0;border-top:1.5px dashed rgba(239,234,219,.22);background:none}
+.rail li.done::after{border-top-color:rgba(239,234,219,.5)}
+.st.done b{color:var(--ink);font-size:38px}
+.bugh{display:none}
+.bugh .kb{display:inline-block;width:3px;height:10px;background:var(--kit);margin-right:6px;vertical-align:-1px}
+.bugh em{font-style:normal;color:var(--amber);margin-left:4px}
+.rx-fams{display:grid;grid-template-columns:repeat(3,max-content);gap:8px 22px}
+.bench{scroll-snap-type:x mandatory}
+.bench figure{scroll-snap-align:start}
+.qbar,.recapx{scroll-margin-top:96px}
+body{font-weight:450}
+.lede{font-weight:450}
+@media (max-width:920px){
+  .bugh{display:block;top:12px;left:12px;font-size:10px;padding:4px 7px}
+  .bench figure{flex-basis:44%}
+  .rx-fams{grid-template-columns:repeat(3,1fr)}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}
   .done-state .ring,.done-state .tick,h1 .ul path{stroke-dashoffset:0}}
 </style>
@@ -729,8 +755,13 @@ function heroView(){
       <div class="vf">
         <div class="vfbar t"><span class="rec"><i></i>Cam 2 &middot; 12′</span><span>vs Valley Vipers</span></div>
         <div class="shirt">
-          <svg viewBox="0 0 400 440">
+          <svg viewBox="0 0 400 440" style="overflow:visible">
             <defs><linearGradient id="shg" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#ff9a62"/><stop offset=".55" stop-color="#ff7a3d"/><stop offset="1" stop-color="#e2582a"/></linearGradient></defs>
+            <path d="M44 150 Q20 230 34 320" stroke="#7a4a2c" stroke-width="40" stroke-linecap="round" fill="none"/>
+            <path d="M356 150 Q392 220 372 300" stroke="#6e4429" stroke-width="40" stroke-linecap="round" fill="none"/>
+            <rect x="178" y="0" width="44" height="44" rx="10" fill="#6e4429"/>
+            <ellipse cx="200" cy="-6" rx="50" ry="54" fill="#22150d"/>
+            <path d="M156 -10 Q200 -64 244 -10" fill="#2e1e14"/>
             <path d="M108 58 L162 30 Q200 58 238 30 L292 58 L370 136 L318 182 L298 160 L298 440 L102 440 L102 160 L82 182 L30 136 Z" fill="url(#shg)" stroke="rgba(0,0,0,.22)" stroke-width="3" stroke-linejoin="round"/>
             <path d="M162 30 Q200 66 238 30" fill="none" stroke="#c44a20" stroke-width="7" stroke-linecap="round"/>
             <path d="M102 160 L102 440" stroke="rgba(0,0,0,.12)" stroke-width="10"/><path d="M298 160 L298 440" stroke="rgba(0,0,0,.12)" stroke-width="10"/>
@@ -781,6 +812,7 @@ function reviewCard(c){
   return `<article class="review${S.enter?' enter':''}" data-clip="${c.id}">
     <div class="fw">${frame(c)}
       <span class="ov tr"><i></i>Held &middot; Cam ${c.cam}</span>
+      <span class="ov tl bugh"><i class="kb"></i>RIV ${c.min<10?'0–0':c.min<30?'1–0':'2–1'} ${g.abbr} <em>${String(c.min).padStart(2,'0')}:${String((c.min*7)%60).padStart(2,'0')}</em></span>
       <span class="ov br">${c.dur}</span>
       <div class="lower"><b>${esc(c.moment)}</b><p>${why}</p></div>
     </div>
@@ -833,7 +865,7 @@ function coachCol(){
   const sent = S.cutoff;
   const stats = `<div class="stats">
       <div class="st" id="sKept"><b id="tally"${S.shown?'':' class="zero"'}>${S.shown}</b><span>Saved from the<br>wrong reel</span></div>
-      <div class="st wait"><b>${h.length}</b><span>Waiting<br>on you</span></div>
+      ${h.length ? `<div class="st wait"><b>${h.length}</b><span>Waiting<br>on you</span></div>` : `<div class="st done"><b>✓</b><span>Nothing left<br>to check</span></div>`}
     </div>`;
   let body;
   if(h.length){
