@@ -529,6 +529,17 @@ body{font-weight:450}
   .hero{grid-template-columns:1fr}
   .btn-lg{width:auto;align-self:flex-start;font-size:18px;min-height:54px}
 }
+/* round 10 */
+.lower{left:0;right:0;bottom:0;max-width:none;border-radius:0;border-left:0;border-top:2px solid var(--amber);padding:8px 70px 9px 16px;display:flex;align-items:baseline;gap:12px;background:linear-gradient(90deg,rgba(6,16,11,.92),rgba(6,16,11,.78))}
+.lower b{margin:0;white-space:nowrap;font-size:14.5px}
+.lower p{font-size:13.5px}
+.ov.br{bottom:auto;top:44px;right:12px}
+.bstrip{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-radius:12px;overflow:hidden}
+.bstrip span{position:relative}
+.bstrip .frame{aspect-ratio:1/1}
+.bstrip .bug{display:none}
+.bstrip i{position:absolute;right:4px;bottom:4px;font-style:normal;font-family:var(--f-mono);font-size:9.5px;color:#fff;background:rgba(0,0,0,.55);border-radius:4px;padding:1px 4px}
+@media (max-width:1100px){ .lower{display:block;padding:10px 14px} .ov.br{top:auto;bottom:12px} }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}
   .done-state .ring,.done-state .tick,h1 .ul path{stroke-dashoffset:0}}
 </style>
@@ -670,7 +681,7 @@ function figure(kit, digits, blurIdx, skin, pose, hair=0, obs='mud'){
     const f = hit && obs==='blur' ? ' filter="url(#mblur)"' : '';
     const t = `<text x="${x}" y="116" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="40" fill="#fff" stroke="rgba(0,0,0,.35)" stroke-width="1.2" paint-order="stroke"${hit?' opacity=".9"':''}${f}>${esc(d)}</text>`;
     if(!hit) return t;
-    if(obs==='arm') return t + `<path d="M${x+28} 92 Q${x+4} 100 ${x-14} 112" stroke="${skin}" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M${x+28} 92 Q${x+4} 100 ${x-14} 112" stroke="rgba(0,0,0,.15)" stroke-width="12" stroke-linecap="round" fill="none" transform="translate(0 2)" opacity=".5"/>`;
+    if(obs==='arm') return t + `<path d="M${x+30} 90 Q${x+4} 100 ${x-12} 111" stroke="rgba(0,0,0,.18)" stroke-width="12" stroke-linecap="round" fill="none" transform="translate(0 2.5)"/><path d="M${x+30} 90 Q${x+4} 100 ${x-12} 111" stroke="${skin}" stroke-width="11" stroke-linecap="round" fill="none"/><ellipse cx="${x-15}" cy="113" rx="7" ry="6" fill="${skin}"/><path d="M${x-21} 110 l-3 -2 M${x-21} 113 l-4 0 M${x-20} 116 l-3 2" stroke="${skin}" stroke-width="2.6" stroke-linecap="round"/>`;
     if(obs==='fold') return t + `<path d="M${x-2} 84 L${x+14} 86 L${x+12} 120 L${x-4} 118 Z" fill="${kit}"/><path d="M${x-2} 84 L${x-4} 118" stroke="rgba(0,0,0,.35)" stroke-width="2.2"/><path d="M${x+1} 86 L${x-1} 118" stroke="rgba(255,255,255,.18)" stroke-width="2"/>`;
     if(obs==='blur') return `<g opacity=".35"><text x="${x-7}" y="116" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="40" fill="#fff">${esc(d)}</text></g><g opacity=".18"><text x="${x-14}" y="116" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="40" fill="#fff">${esc(d)}</text></g>` + t + `<g stroke="rgba(255,255,255,.35)" stroke-width="1.4" stroke-linecap="round"><path d="M${x-24} 94 h16"/><path d="M${x-28} 102 h20"/><path d="M${x-22} 110 h14"/></g>`;
     return t + mud(x);
@@ -779,12 +790,17 @@ function heroView(){
         <div class="shirt">
           <svg viewBox="0 0 400 440" style="overflow:visible">
             <defs><linearGradient id="shg" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#ff9a62"/><stop offset=".55" stop-color="#ff7a3d"/><stop offset="1" stop-color="#e2582a"/></linearGradient></defs>
-            <path d="M44 150 Q20 230 34 320" stroke="#7a4a2c" stroke-width="40" stroke-linecap="round" fill="none"/>
-            <path d="M356 150 Q392 220 372 300" stroke="#6e4429" stroke-width="40" stroke-linecap="round" fill="none"/>
+            <path d="M150 370 L250 370 L262 520 L210 520 L200 470 L190 520 L138 520 Z" fill="#191c1a"/>
+            <path d="M200 380 L200 450" stroke="rgba(255,255,255,.06)" stroke-width="3"/>
+            <path d="M58 150 Q30 230 40 318" stroke="#7a4a2c" stroke-width="40" stroke-linecap="round" fill="none"/>
+            <path d="M342 150 Q382 220 366 300" stroke="#6e4429" stroke-width="40" stroke-linecap="round" fill="none"/>
+            <ellipse cx="42" cy="334" rx="24" ry="28" fill="#7a4a2c"/><ellipse cx="364" cy="316" rx="24" ry="28" fill="#6e4429"/>
             <rect x="178" y="0" width="44" height="44" rx="10" fill="#6e4429"/>
             <ellipse cx="200" cy="-6" rx="50" ry="54" fill="#22150d"/>
             <path d="M156 -10 Q200 -64 244 -10" fill="#2e1e14"/>
-            <path d="M108 58 L162 30 Q200 58 238 30 L292 58 L370 136 L318 182 L298 160 L298 440 L102 440 L102 160 L82 182 L30 136 Z" fill="url(#shg)" stroke="rgba(0,0,0,.22)" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M108 58 L162 30 Q200 58 238 30 L292 58 L370 136 L318 182 L298 160 L300 386 L100 386 L102 160 L82 182 L30 136 Z" fill="url(#shg)" stroke="rgba(0,0,0,.22)" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M240 50 L292 58 L370 136 L318 182 L298 160 L300 386 L236 386 Z" fill="rgba(0,0,0,.08)"/>
+            <path d="M120 320 Q170 300 214 330" stroke="rgba(0,0,0,.1)" stroke-width="4" fill="none"/>
             <path d="M162 30 Q200 66 238 30" fill="none" stroke="#c44a20" stroke-width="7" stroke-linecap="round"/>
             <path d="M102 160 L102 440" stroke="rgba(0,0,0,.12)" stroke-width="10"/><path d="M298 160 L298 440" stroke="rgba(0,0,0,.12)" stroke-width="10"/>
             <path d="M82 182 L30 136" stroke="#c44a20" stroke-width="8" stroke-linecap="round" opacity=".7"/><path d="M318 182 L370 136" stroke="#c44a20" stroke-width="8" stroke-linecap="round" opacity=".7"/>
@@ -865,7 +881,7 @@ function recapArtifact(sent, fams, ex){
       <div class="chat">
         <div class="chathead"><span class="rr">RR</span><div><b>Riverside Rockets</b><small>Club updates</small></div></div>
         <div class="bubble">
-          ${cover?`<div class="bthumb">${frame(cover,{blur:false})}<span class="play">${ICON.play}</span></div>`:''}
+          ${reel.length?`<div class="bstrip">${reel.slice(0,3).map(c=>`<span>${frame(c,{blur:false})}<i>${c.dur}</i></span>`).join('')}</div>`:''}
           <p><b>${fn}’s week 6 reel is ready.</b> ${pl(reel.length,'clip')}${reel.length?`, 0:${String(secs).padStart(2,'0')}`:''}. ${cover?`The cover is “${esc(cover.moment)}”.`:''} Tap to watch, and tell us if anything isn’t ${fn}.</p>
           <span class="btime">Sun 18:00 ${sent?'<i>✓✓</i>':'<i class="q">scheduled</i>'}</span>
         </div>
